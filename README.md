@@ -740,7 +740,7 @@ hydrateRoot(
 );
 ```
 
-`cache-first` requests can now use the server's data without refetching. Await preloading before calling `dehydrate`, and hydrate before starting browser requests.
+`cache-first` requests can now use the server's data without refetching. Await preloading before calling `dehydrate`.
 
 Generated clients set a hydration scope automatically. When creating a client manually, set `hydrationScope` and change it when deploying incompatible data models:
 
@@ -756,6 +756,8 @@ By default, hydration adds missing data and preserves values already in the brow
 ```tsx
 fate.hydrate(loaderData.fate, { merge: 'replace' });
 ```
+
+With client-side routing, a long-lived browser client can hydrate each route's snapshot while other requests are still in flight. The snapshot only fills data the client doesn't have yet, and in-flight responses overwrite it when they arrive. `merge: 'replace'` throws while requests are pending.
 
 Snapshots from different hydration scopes cannot be combined. Keep each user's server client and snapshot separate.
 
@@ -1646,7 +1648,7 @@ closeEditor();
 
 Here, `reportResult` is the app's handler for the eventual mutation result, including returned errors and rejected promises. `locallyPersisted` resolves once storage has committed the mutation and the data needed to recover it after a reload. Awaiting `pending` still waits for server confirmation. A later server rejection doesn't change the completed local save.
 
-For [client mutations](/docs/guide/client-state.md#mutations), `locallyPersisted` waits for the client data to be saved. The same property is available when calling `fate.actions` directly, including actions bound with `.with()`.
+For [client mutations](/docs/guide/client-state.md#reading-and-updating-state), `locallyPersisted` waits for the client data to be saved. The same property is available when calling `fate.actions` directly, including actions bound with `.with()`.
 
 If validation or storage fails before the save, `locallyPersisted` rejects. It also rejects when the call isn't persisted, including `persist: false`, missing persistence, or a remote mutation without durable delivery. Handle that failure before continuing with work that depends on the save. Waiting for one mutation doesn't make it atomic with a later mutation.
 
